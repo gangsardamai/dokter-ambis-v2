@@ -1,5 +1,6 @@
 "use server";
 
+import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 
 import { adminStudentService, profileService } from "@/services";
@@ -132,4 +133,14 @@ export async function deleteStudentAccountAction(
       message: getErrorMessage(error, "Akun mahasiswa gagal dihapus."),
     };
   }
+}
+
+export async function setUnlimitedAction(student: string, enabled: boolean) {
+  await ensureActiveAdmin();
+  const db = await createClient();
+  const { error } = await db.rpc("admin_set_unlimited" as never, { student, enabled } as never);
+  if (error) return false;
+  revalidatePath("/dashboard/admin/student");
+  revalidatePath(`/dashboard/admin/student/${student}`);
+  return true;
 }

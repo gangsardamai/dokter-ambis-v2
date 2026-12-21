@@ -57,6 +57,7 @@ export interface AdminStudentEnrollmentRow {
 }
 
 export interface AdminStudentListQuery {
+  unlimitedIds?: string[];
   search?: string;
   organizationId?: string;
   courseId?: string;
@@ -121,11 +122,16 @@ export class AdminStudentRepository extends BaseRepository {
     queryInput: AdminStudentListQuery,
   ): Promise<AdminStudentProfilePage> {
     const supabase = await this.db();
-    const filteredProfileIds = await this.getFilteredProfileIds(
+    let filteredProfileIds = await this.getFilteredProfileIds(
       queryInput.organizationId,
       queryInput.courseId,
       queryInput.scopeToVisibleEnrollments,
     );
+
+    if (queryInput.unlimitedIds) {
+      const ids = new Set(queryInput.unlimitedIds);
+      filteredProfileIds = filteredProfileIds?.filter(id => ids.has(id)) ?? queryInput.unlimitedIds;
+    }
 
     if (filteredProfileIds && filteredProfileIds.length === 0) {
       return {

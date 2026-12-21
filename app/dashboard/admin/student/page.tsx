@@ -1,3 +1,4 @@
+import { unlimitedStudents } from "./limits";
 import Link from "next/link";
 
 import { PageHeader } from "@/components/admin";
@@ -105,11 +106,13 @@ function getEnrollmentStatusClassName(status: string): string {
 function buildPageHref({
   query,
   organizationId,
+  unlimited,
   courseId,
   page,
 }: {
   query: string;
   organizationId: string;
+  unlimited: boolean;
   courseId: string;
   page: number;
 }): string {
@@ -117,6 +120,7 @@ function buildPageHref({
 
   if (query) params.set("q", query);
   if (organizationId) params.set("organization", organizationId);
+  if (unlimited) params.set("unlimited", "1");
   if (courseId) params.set("course", courseId);
   if (page > 1) params.set("page", String(page));
 
@@ -172,19 +176,21 @@ export default async function AdminStudentPage({
   const courseId = getStringParam(params.course);
   const requestedPage = getPageParam(params.page);
 
-  const [directory, profile] = await Promise.all([
+  const profile = await profileService.getCurrentProfile();
+  const ids = profile?.role === "admin" ? await unlimitedStudents() : [];
+  const unlimited = profile?.role === "admin" && getStringParam(params.unlimited) === "1";
+  const directory = await
     adminStudentService.getDirectory({
+      unlimitedIds: unlimited ? ids : undefined,
       search: query,
       organizationId,
       courseId,
       page: requestedPage,
       pageSize: 25,
-    }),
-    profileService.getCurrentProfile(),
-  ]);
+    });
 
   const currentPage = Math.min(directory.page, directory.totalPages);
-  const hasFilters = Boolean(query || organizationId || courseId);
+  const hasFilters = Boolean(unlimited || query || organizationId || courseId);
   const coursesByOrganization = new Map<
     string,
     {
@@ -256,6 +262,12 @@ export default async function AdminStudentPage({
             </h2>
             <p className="text-sm text-slate-500">
               Filter course mencakup semua status enrollment.
+              {profile?.role === "admin" && (
+                <label className="mt-2 flex items-center gap-2 font-bold text-blue-800">
+                  <input type="checkbox" name="unlimited" value="1" defaultChecked={unlimited} />
+                  Hanya Unlimited Device
+                </label>
+              )}
             </p>
           </div>
         </div>
@@ -398,6 +410,7 @@ export default async function AdminStudentPage({
                         >
                           {getProfileStatusLabel(student.status)}
                         </span>
+                        {ids.includes(student.id) && <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-800">Unlimited Device</span>}
                       </div>
                       <p className="mt-1 break-words text-sm font-semibold text-slate-500">
                         {student.university_origin || "Asal universitas belum diisi"}
@@ -515,6 +528,7 @@ export default async function AdminStudentPage({
               href={buildPageHref({
                 query,
                 organizationId,
+                unlimited,
                 courseId,
                 page: currentPage - 1,
               })}
@@ -537,6 +551,7 @@ export default async function AdminStudentPage({
               href={buildPageHref({
                 query,
                 organizationId,
+                unlimited,
                 courseId,
                 page: currentPage + 1,
               })}

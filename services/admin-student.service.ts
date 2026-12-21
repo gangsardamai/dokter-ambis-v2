@@ -8,6 +8,7 @@ import {
 import { profileService } from "./profile.service";
 
 export interface AdminStudentDirectoryFilters {
+  unlimitedIds?: string[];
   search?: string;
   organizationId?: string;
   courseId?: string;
@@ -83,6 +84,7 @@ export class AdminStudentService {
     const [profilePage, courseOptions] = await Promise.all([
       adminStudentRepository.getStudentsPage({
         search: filters.search,
+        unlimitedIds: filters.unlimitedIds,
         organizationId: filters.organizationId,
         courseId: filters.courseId,
         page,
