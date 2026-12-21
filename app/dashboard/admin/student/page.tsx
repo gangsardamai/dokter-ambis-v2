@@ -1,3 +1,4 @@
+import { DeviceSwitch } from "./DeviceSwitch";
 import { unlimitedStudents } from "./limits";
 import Link from "next/link";
 
@@ -410,7 +411,6 @@ export default async function AdminStudentPage({
                         >
                           {getProfileStatusLabel(student.status)}
                         </span>
-                        {ids.includes(student.id) && <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-800">Unlimited Device</span>}
                       </div>
                       <p className="mt-1 break-words text-sm font-semibold text-slate-500">
                         {student.university_origin || "Asal universitas belum diisi"}
@@ -496,19 +496,26 @@ export default async function AdminStudentPage({
                     )}
                   </div>
 
-                  <div className="flex w-full shrink-0 flex-col gap-2 xl:w-auto">
+                  <div className="grid w-full shrink-0 grid-cols-2 items-start gap-2 xl:w-[270px]">
+                    {profile?.role === "admin" && (
+                      <DeviceSwitch student={student.id} name={student.full_name} enabled={ids.includes(student.id)} />
+                    )}
                     <Link
                       href={`/dashboard/admin/student/${student.id}`}
-                      className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-blue-200 px-4 py-2.5 text-sm font-black text-[#1769cf] transition hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-200 xl:w-auto"
+                      className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-blue-200 px-4 py-2.5 text-xs font-bold text-[#1769cf] transition hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-200 only:col-span-2"
                     >
                       Lihat Detail
                     </Link>
                     {profile?.role === "admin" && (
-                      <DeleteStudentButton
-                        studentId={student.id}
-                        fullName={student.full_name}
-                        email={student.email}
-                      />
+                      <details className="group col-start-2">
+                        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-2 text-xs font-bold text-slate-700 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-blue-200 [&::-webkit-details-marker]:hidden">
+                          Kelola Akun
+                          <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="m4 6 4 4 4-4" /></svg>
+                        </summary>
+                        <div className="mt-2 ml-[calc(-100%-0.5rem)]">
+                          <DeleteStudentButton studentId={student.id} fullName={student.full_name} email={student.email} />
+                        </div>
+                      </details>
                     )}
                   </div>
                 </div>

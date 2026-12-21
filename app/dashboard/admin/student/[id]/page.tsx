@@ -1,6 +1,3 @@
-import { profileService } from "@/services";
-import { unlimitedStudents } from "../limits";
-import { DeviceSwitch } from "../DeviceSwitch";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -164,8 +161,6 @@ export default async function AdminStudentDetailPage({
     notFound();
   }
 
-  const admin = (await profileService.getCurrentProfile())?.role === "admin";
-  const enabled = admin && (await unlimitedStudents()).includes(detail.student.id);
   const { student, enrollments } = detail;
   const whatsappHref = getWhatsappHref(student.phone);
 
@@ -239,7 +234,6 @@ export default async function AdminStudentDetailPage({
         )}
       </section>
 
-      {admin && <DeviceSwitch student={student.id} enabled={enabled} />}
       <StudentAccountActions studentId={student.id} />
 
       <section className="space-y-4">
